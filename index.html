@@ -1,0 +1,537 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>지구와 달 운동장 | 어게인 실험과학 수학학원</title>
+<meta name="description" content="지구의 자전과 공전, 달의 모양이 바뀌는 까닭을 손으로 돌려 보며 알아봐요">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --cream:#fffaf0; --sea:#dfe8fb; --blue:#3f6fd8; --blue-d:#2a4fa6;
+  --sand2:#ffd666; --sand-d:#e0b52e;
+  --ink:#33414f; --sub:#6c7a8a; --line:#e6dcc4; --ok:#2fb36b; --ok-d:#177a45; --coral:#ff8a7a;
+  --space:#1d2540; --space2:#2c3760;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--cream);color:var(--ink);font-family:"Noto Sans KR",system-ui,sans-serif;font-weight:500}
+body{min-height:100vh;display:flex;flex-direction:column;-webkit-user-select:none;user-select:none;overflow-x:hidden}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+
+.bbtn{font-family:"Jua",sans-serif;font-size:22px;min-height:60px;padding:10px 28px;color:#fff;background:var(--blue);border-radius:999px;
+  box-shadow:inset 0 -6px 0 rgba(0,0,0,.12),0 5px 0 var(--blue-d);word-break:keep-all;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.bbtn:active{transform:translateY(3px)}
+.bbtn.sand{background:var(--sand2);color:#5a4300;box-shadow:inset 0 -6px 0 rgba(0,0,0,.08),0 5px 0 var(--sand-d)}
+.bbtn[hidden]{display:none}
+
+header{position:sticky;top:0;z-index:30;background:#fff;box-shadow:0 3px 0 var(--line);padding:10px 16px}
+.head-in{max-width:1000px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.titles{flex:1;min-width:0}
+.titles .brand{font-family:"Jua",sans-serif;font-size:15px;color:var(--sub)}
+.titles h1{margin:0;font-family:"Jua",sans-serif;font-weight:400;font-size:clamp(24px,4vw,34px);color:var(--blue);line-height:1.1}
+.share{font-size:19px;min-height:54px;padding:8px 22px;flex:none}
+
+nav{max-width:1000px;width:100%;margin:14px auto 0;padding:0 16px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tab{min-height:72px;border-radius:20px;background:#fff;font-family:"Jua",sans-serif;font-size:clamp(15px,2vw,18px);line-height:1.2;padding:6px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:3px solid transparent;box-shadow:0 3px 0 var(--line);word-break:keep-all}
+.tab .n{width:26px;height:26px;border-radius:50%;background:var(--sea);color:var(--blue-d);display:grid;place-items:center;font-size:15px}
+.tab.on{border-color:var(--blue);color:var(--blue-d)}
+.tab.done .n{background:var(--ok);color:#fff}
+.tab.done .n::after{content:"✓"}
+.tab.done .n span{display:none}
+
+main{flex:1;max-width:1000px;width:100%;margin:0 auto;padding:14px 16px 24px}
+.panel{display:none}
+.panel.on{display:block}
+.coach{font-family:"Jua",sans-serif;font-size:clamp(19px,2.6vw,24px);line-height:1.4;background:#fff;border-radius:22px;padding:14px 18px;box-shadow:0 3px 0 var(--line);word-break:keep-all;min-height:62px}
+.coach b{color:var(--blue-d);font-weight:400}
+.stage{position:relative;margin-top:12px;background:var(--space);border-radius:26px;overflow:hidden;box-shadow:inset 0 0 0 4px var(--space2)}
+.stage svg{display:block;width:100%;height:auto;max-height:62vh;touch-action:none}
+.row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.status{margin-top:12px;text-align:center;font-family:"Jua",sans-serif;font-size:clamp(19px,2.6vw,23px);line-height:1.35;word-break:keep-all;min-height:62px}
+.status b{color:#d9480f;font-weight:400}
+.svgtx{font-family:"Jua",sans-serif}
+.drag{cursor:grab}
+
+/* 달 돌리기 : 그림 + 지구에서 본 달 */
+.moonwrap{display:grid;grid-template-columns:2fr 1fr;gap:12px;align-items:stretch}
+.moonwrap .stage{margin-top:12px}
+.view{margin-top:12px;background:var(--space);border-radius:26px;box-shadow:inset 0 0 0 4px var(--space2);padding:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#fff;text-align:center}
+.view .cap{font-family:"Jua",sans-serif;font-size:17px;color:#c8d2f0;word-break:keep-all}
+.view svg{width:min(150px,40vw);height:auto;display:block}
+.view .nm{font-family:"Jua",sans-serif;font-size:clamp(22px,3vw,28px);color:#ffe27a;word-break:keep-all;line-height:1.25;min-height:2.5em;display:flex;align-items:center}
+
+.card{margin-top:16px;background:#fff;border:4px solid var(--ok);border-radius:24px;padding:16px 20px;text-align:center;display:none}
+.card.on{display:block;animation:pop .5s}
+.card h3{margin:0 0 12px;font-family:"Jua",sans-serif;font-weight:400;font-size:clamp(22px,3vw,28px);line-height:1.4;color:var(--ok-d);word-break:keep-all}
+.card p{margin:0 0 12px;font-weight:700;font-size:18px;line-height:1.55;word-break:keep-all}
+@keyframes pop{0%{transform:scale(.9);opacity:0}100%{transform:none;opacity:1}}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.steps{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.steps i{width:14px;height:14px;border-radius:50%;background:#d3def6}
+.steps i.done{background:var(--ok)}
+
+/* 퀴즈 */
+.qz{background:#fff;border-radius:24px;padding:18px;box-shadow:0 3px 0 var(--line);margin-top:12px}
+.qz h3{margin:0 0 12px;font-family:"Jua",sans-serif;font-weight:400;font-size:clamp(21px,2.8vw,26px);line-height:1.4;word-break:keep-all}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt{min-height:60px;border-radius:18px;background:var(--cream);border:3px solid var(--line);font-size:clamp(18px,2.3vw,20px);font-weight:700;padding:8px 14px;word-break:keep-all}
+.opt.right{background:#e3f7ec;border-color:var(--ok)}
+.opt.wrong{background:#ffe9e5;border-color:var(--coral);animation:shake .4s}
+.why{margin-top:10px;font-weight:700;display:none;word-break:keep-all;line-height:1.5;font-size:18px}
+.why.on{display:block}
+.why.good{color:var(--ok-d)}
+.why.bad{color:#b23a26}
+
+footer{background:#fff;box-shadow:0 -3px 0 var(--line);padding:14px 16px;text-align:center;font-family:"Jua",sans-serif;color:var(--sub);font-size:16px;line-height:1.6}
+.toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%) translateY(120px);background:var(--ink);color:#fff;border-radius:999px;padding:12px 24px;font-family:"Jua",sans-serif;font-size:19px;transition:transform .25s;z-index:50;white-space:nowrap}
+.toast.on{transform:translateX(-50%)}
+canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:40}
+@media (max-width:700px){
+  .moonwrap{grid-template-columns:1fr}
+  .view{flex-direction:row;padding:10px 14px}
+  .view svg{width:96px}
+  .view .nm{min-height:0}
+}
+@media (max-width:560px){
+  nav{gap:5px}.tab{min-height:66px;border-radius:14px;font-size:14px;padding:4px 2px}
+  .share{padding:8px 14px;font-size:16px;min-height:48px}
+  .bbtn{font-size:19px;padding:10px 20px;min-height:54px}
+}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="head-in">
+    <div class="titles">
+      <div class="brand">어게인 실험과학 수학학원</div>
+      <h1>지구와 달 운동장</h1>
+    </div>
+    <button class="bbtn sand share" id="share">공유하기</button>
+  </div>
+</header>
+
+<nav id="tabs">
+  <button class="tab on"><span class="n"><span>1</span></span>빙글빙글 자전</button>
+  <button class="tab"><span class="n"><span>2</span></span>한 바퀴 공전</button>
+  <button class="tab"><span class="n"><span>3</span></span>달 돌리기</button>
+  <button class="tab"><span class="n"><span>4</span></span>OX 퀴즈</button>
+</nav>
+
+<main>
+<!-- 1. 빙글빙글 자전 -->
+<section class="panel on">
+  <div class="coach">북극 위에서 내려다본 지구예요. 햇빛은 <b>왼쪽</b>에서 와요.<br>지구를 손가락으로 돌리거나 단추를 눌러 보세요. <b>우리나라</b>는 언제 낮이 될까요?</div>
+  <div class="stage">
+    <svg id="spinSvg" viewBox="0 0 400 300" role="img" aria-label="북극 위에서 내려다본 지구와 왼쪽에서 오는 햇빛">
+      <defs>
+        <radialGradient id="sunG" cx=".5" cy=".5" r=".5"><stop offset=".55" stop-color="#ffd23f"/><stop offset="1" stop-color="#ff9f1c"/></radialGradient>
+        <clipPath id="earthClip"><circle cx="250" cy="150" r="100"/></clipPath>
+        <marker id="ah" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10Z" fill="#ffe27a"/></marker>
+      </defs>
+      <circle cx="-30" cy="150" r="70" fill="url(#sunG)"/>
+      <text x="8" y="156" class="svgtx" font-size="20" fill="#7a3d00">태양</text>
+      <g stroke="#ffe27a" stroke-width="3" stroke-dasharray="10 8" opacity=".7">
+        <path d="M60 70 H140"/><path d="M60 150 H140"/><path d="M60 230 H140"/>
+      </g>
+      <text x="64" y="58" class="svgtx" font-size="15" fill="#ffe27a">햇빛</text>
+      <!-- 지구 -->
+      <circle cx="250" cy="150" r="100" fill="#3d8bd9"/>
+      <g id="spinLand" clip-path="url(#earthClip)">
+        <g transform="translate(250 150)">
+          <path d="M-20 -78 C10 -95 40 -70 30 -40 C55 -30 60 0 40 8 C20 0 10 -20 -10 -15 C-30 -30 -40 -60 -20 -78Z" fill="#6fbf73"/>
+          <path d="M-90 20 C-70 5 -45 15 -40 35 C-35 60 -60 85 -80 70 C-95 55 -100 35 -90 20Z" fill="#6fbf73"/>
+          <path d="M20 45 C45 40 75 55 70 80 C60 95 30 95 15 80 C5 65 5 50 20 45Z" fill="#6fbf73"/>
+        </g>
+      </g>
+      <path d="M250 50 A100 100 0 0 1 250 250 Z" fill="#0b1026" opacity=".62"/>
+      <circle cx="250" cy="150" r="100" fill="none" stroke="#bcd6f5" stroke-width="3"/>
+      <circle cx="250" cy="150" r="4" fill="#fff"/>
+      <circle id="korea" r="12" fill="#ff3b3b" stroke="#fff" stroke-width="4"/>
+      <text x="250" y="140" text-anchor="middle" class="svgtx" font-size="14" fill="#fff">북극</text>
+      <text x="170" y="40" text-anchor="middle" class="svgtx" font-size="16" fill="#ffe27a">낮</text>
+      <text x="330" y="40" text-anchor="middle" class="svgtx" font-size="16" fill="#aab6d8">밤</text>
+      <!-- 도는 방향 -->
+      <path d="M300 252 A114 114 0 0 0 352 196" fill="none" stroke="#ffe27a" stroke-width="4" marker-end="url(#ah)"/>
+      <text x="356" y="240" class="svgtx" font-size="14" fill="#ffe27a">도는</text>
+      <text x="356" y="257" class="svgtx" font-size="14" fill="#ffe27a">방향</text>
+      <!-- 우리나라 이름표 -->
+      <g id="kTag" pointer-events="none">
+        <rect id="kBox" x="-44" y="-30" width="88" height="54" rx="12" fill="#fff" stroke="#ff3b3b" stroke-width="3"/>
+        <text id="kTx1" y="-9" text-anchor="middle" class="svgtx" font-size="15" fill="#33414f">우리나라</text>
+        <text id="kTx2" y="15" text-anchor="middle" class="svgtx" font-size="19" fill="#d9480f">밤</text>
+      </g>
+      <circle id="spinHit" class="drag" cx="250" cy="150" r="112" fill="transparent"/>
+    </svg>
+  </div>
+  <div class="row"><button class="bbtn" id="spinStep">조금 돌리기</button><button class="bbtn sand" id="spinPlay">계속 돌리기</button></div>
+  <div class="status" id="s1"></div>
+  <div class="steps" id="st1"><i></i><i></i><i></i><i></i></div>
+  <div class="card" id="c1"><h3>자전 : 지구가 하루에 한 바퀴<br>스스로 도는 것</h3><p>지구는 서쪽에서 동쪽으로 돌아요.<br>햇빛을 받는 쪽은 낮, 받지 못하는 쪽은 밤이에요.<br>지구가 돌기 때문에 낮과 밤이 바뀌어요.</p><button class="bbtn next">다음 활동</button></div>
+</section>
+
+<!-- 2. 한 바퀴 공전 -->
+<section class="panel">
+  <div class="coach">지구가 <b>태양 둘레</b>를 돌아요. 지구를 끌어서 돌리거나 단추를 눌러 보세요.<br>지구의 <b>기울어진 막대(자전축)</b>는 어느 쪽을 가리키나요?</div>
+  <div class="stage">
+    <svg id="orbSvg" viewBox="0 0 400 300" role="img" aria-label="태양 둘레를 도는 지구">
+      <defs>
+        <radialGradient id="sunG2" cx=".5" cy=".5" r=".5"><stop offset=".5" stop-color="#ffd23f"/><stop offset="1" stop-color="#ff9f1c"/></radialGradient>
+        <marker id="ah2" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#8fa3d6"/></marker>
+      </defs>
+      <g fill="#fff" opacity=".5"><circle cx="30" cy="30" r="1.5"/><circle cx="370" cy="40" r="1.5"/><circle cx="60" cy="270" r="1.5"/><circle cx="350" cy="275" r="1.5"/><circle cx="200" cy="18" r="1.2"/></g>
+      <ellipse cx="200" cy="150" rx="145" ry="92" fill="none" stroke="#5d6c9e" stroke-width="2.5" stroke-dasharray="6 7"/>
+      <path id="trail" fill="none" stroke="#ffe27a" stroke-width="4" stroke-linecap="round" opacity=".7"/>
+      <path d="M140 250 Q170 262 206 264" fill="none" stroke="#8fa3d6" stroke-width="3" marker-end="url(#ah2)"/>
+      <circle cx="200" cy="150" r="30" fill="url(#sunG2)"/>
+      <text x="200" y="156" text-anchor="middle" class="svgtx" font-size="16" fill="#7a3d00">태양</text>
+      <g id="orbEarth" class="drag">
+        <circle r="26" fill="transparent"/>
+        <g id="orbLit"><circle r="15" fill="#3d8bd9" stroke="#bcd6f5" stroke-width="2"/><path d="M0 -15 A15 15 0 0 0 0 15 Z" fill="#0b1026" opacity=".6"/></g>
+        <g transform="rotate(23.5)">
+          <path d="M0 -27 V27" stroke="#ff5a5a" stroke-width="3.5" stroke-linecap="round"/>
+          <circle cy="-27" r="4" fill="#ff5a5a"/>
+        </g>
+      </g>
+      <g id="mTag" pointer-events="none">
+        <rect x="-30" y="-17" width="60" height="32" rx="10" fill="#fff" stroke="#3f6fd8" stroke-width="3"/>
+        <text id="mTx" y="7" text-anchor="middle" class="svgtx" font-size="19" fill="#2a4fa6">1월</text>
+      </g>
+    </svg>
+  </div>
+  <div class="row"><button class="bbtn" id="orbStep">한 달 가기</button><button class="bbtn sand" id="orbPlay">1년 돌리기</button></div>
+  <div class="status" id="s2"></div>
+  <div class="steps" id="st2"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="card" id="c2"><h3>공전 : 지구가 1년에 한 바퀴<br>태양 둘레를 도는 것</h3><p>1월부터 12월까지 지나면 태양 둘레를 한 바퀴 돌아요.<br>지구는 기울어진 채로 돌고,<br>자전축은 늘 같은 쪽을 가리켜요.</p><button class="bbtn next">다음 활동</button></div>
+</section>
+
+<!-- 3. 달 돌리기 -->
+<section class="panel">
+  <div class="coach">달은 <b>지구 둘레</b>를 돌아요. 햇빛은 왼쪽에서 와요.<br>달을 끌어서 옮기거나 단추를 눌러 보세요. 지구에서 보면 달이 어떤 모양일까요?</div>
+  <div class="moonwrap">
+    <div class="stage">
+      <svg id="moonSvg" viewBox="0 0 400 300" role="img" aria-label="지구 둘레를 도는 달, 햇빛은 왼쪽에서 옴">
+        <g stroke="#ffe27a" stroke-width="3" stroke-dasharray="10 8" opacity=".7">
+          <path d="M8 40 H70"/><path d="M8 150 H70"/><path d="M8 260 H70"/>
+        </g>
+        <text x="10" y="28" class="svgtx" font-size="15" fill="#ffe27a">햇빛</text>
+        <circle cx="220" cy="150" r="110" fill="none" stroke="#5d6c9e" stroke-width="2.5" stroke-dasharray="6 7"/>
+        <g id="spots"></g>
+        <path id="sight" stroke="#c8d2f0" stroke-width="2.5" stroke-dasharray="4 6" fill="none"/>
+        <!-- 지구 : 햇빛 받는 쪽(왼쪽)이 밝음 -->
+        <circle cx="220" cy="150" r="30" fill="#3d8bd9" stroke="#bcd6f5" stroke-width="2"/>
+        <path d="M220 120 A30 30 0 0 1 220 180 Z" fill="#0b1026" opacity=".6"/>
+        <text x="220" y="200" text-anchor="middle" class="svgtx" font-size="15" fill="#fff">지구</text>
+        <g id="moon" class="drag">
+          <circle r="28" fill="transparent"/>
+          <circle r="17" fill="#3b3f52" stroke="#c8d2f0" stroke-width="2"/>
+          <path d="M0 -17 A17 17 0 0 0 0 17 Z" fill="#fff3b0"/>
+        </g>
+        <text id="moonLbl" text-anchor="middle" class="svgtx" font-size="14" fill="#fff" pointer-events="none">달</text>
+      </svg>
+    </div>
+    <div class="view">
+      <div class="cap">지구에서 본 달</div>
+      <svg viewBox="-60 -60 120 120" aria-label="지구에서 본 달 모양">
+        <circle r="58" fill="#10152a"/>
+        <circle r="44" fill="#2e3245"/>
+        <path id="phase" fill="#fff3b0"/>
+      </svg>
+      <div class="nm" id="phaseName">보름달</div>
+    </div>
+  </div>
+  <div class="row"><button class="bbtn" id="moonStep">다음 자리로</button></div>
+  <div class="status" id="s3"></div>
+  <div class="steps" id="st3"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="card" id="c3"><h3>달은 스스로 빛을 내지 못하고<br>햇빛을 되비춰요</h3><p>달은 늘 태양 쪽 절반만 밝아요.<br>달이 지구 둘레를 돌면 밝은 쪽이 보이는 만큼이 달라져서<br>초승달, 반달, 보름달처럼 모양이 바뀌어 보여요.</p><button class="bbtn next">다음 활동</button></div>
+</section>
+
+<!-- 4. 퀴즈 -->
+<section class="panel">
+  <div class="coach">O인지 X인지 골라 보세요. 틀려도 다시 고를 수 있어요.</div>
+  <div id="quiz"></div>
+  <div class="card" id="c4"><h3>다섯 문제를 모두 풀었어요!<br>지구는 스스로 돌고, 태양 둘레도 돌아요.<br>달은 햇빛을 되비춰서 빛나요!</h3></div>
+</section>
+</main>
+
+<footer>어게인 실험과학 수학학원<br>교육문의 010.2976.5774</footer>
+<div class="toast" id="toast"></div>
+<canvas id="fx"></canvas>
+
+<script>
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const NS = 'http://www.w3.org/2000/svg';
+const D = Math.PI / 180;
+const wrap = a => ((a % 360) + 360) % 360;          // 0~360
+const wrapS = a => wrap(a + 180) - 180;              // -180~180
+
+/* 소리 */
+let ac;
+function tone(f, d = .15, at = 0) {
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const t = ac.currentTime + at, o = ac.createOscillator(), g = ac.createGain();
+    o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(.16, t); g.gain.exponentialRampToValueAtTime(.001, t + d);
+    o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d);
+  } catch (e) {}
+}
+const good = () => [523, 659, 784].forEach((f, i) => tone(f, .2, i * .08));
+const bad = () => { tone(300, .18); tone(220, .25, .14); };
+const win = () => [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(f, .28, i * .1));
+
+/* 반짝이 */
+const cv = $('#fx'), cx = cv.getContext('2d'); let parts = [], fxOn = false;
+const COL = ['#ffd666', '#3f6fd8', '#ff5a5a', '#9cc6ec', '#2fb36b'];
+const fitFx = () => { cv.width = innerWidth; cv.height = innerHeight; };
+addEventListener('resize', fitFx); fitFx();
+function confetti() {
+  for (let i = 0; i < 90; i++) parts.push({ x: Math.random() * innerWidth, y: -Math.random() * 180, vx: Math.random() * 2 - 1, vy: 2 + Math.random() * 3, s: 6 + Math.random() * 5, c: COL[i % 5], life: 170 });
+  if (!fxOn) { fxOn = true; requestAnimationFrame(fxLoop); }
+}
+function fxLoop() {
+  cx.clearRect(0, 0, cv.width, cv.height);
+  parts = parts.filter(p => p.life-- > 0);
+  for (const p of parts) { p.x += p.vx; p.y += p.vy; cx.globalAlpha = Math.min(1, p.life / 25); cx.fillStyle = p.c; cx.fillRect(p.x, p.y, p.s, p.s / 2); }
+  cx.globalAlpha = 1;
+  if (parts.length) requestAnimationFrame(fxLoop); else { fxOn = false; cx.clearRect(0, 0, cv.width, cv.height); }
+}
+
+/* 탭 · 완료 · 공유 */
+const tabs = $$('.tab'), panels = $$('.panel');
+const stops = [];                                     // 탭을 바꾸면 돌던 것 멈춤
+const show = i => { stops.forEach(f => f()); tabs.forEach((t, j) => t.classList.toggle('on', j === i)); panels.forEach((p, j) => p.classList.toggle('on', j === i)); scrollTo(0, 0); };
+tabs.forEach((t, i) => t.onclick = () => show(i));
+$$('.next').forEach(b => b.onclick = () => show(panels.indexOf(b.closest('.panel')) + 1));
+function finish(i) {
+  const c = $('#c' + (i + 1)); if (!c || c.classList.contains('on')) return;
+  c.classList.add('on');
+  setTimeout(() => c.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 200);
+  if (!tabs[i].classList.contains('done')) { tabs[i].classList.add('done'); win(); confetti(); } else good();
+}
+const toast = t => { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 2000); };
+$('#share').onclick = async () => {
+  const url = location.href;
+  if (navigator.share) { try { await navigator.share({ title: '지구와 달 운동장', text: '어게인 실험과학 수학학원 · 지구와 달 운동장', url }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  try { await navigator.clipboard.writeText(url); } catch (e) { const t = document.createElement('textarea'); t.value = url; document.body.append(t); t.select(); document.execCommand('copy'); t.remove(); }
+  toast('주소가 복사됐어요');
+};
+const step = (id, n) => $$(id + ' i').forEach((e, k) => e.classList.toggle('done', k < n));
+
+/* 화면 좌표 → SVG 좌표 */
+function svgPt(svg, e) { const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()); }
+/* 끌기 : 중심(cx,cy) 둘레의 각도(수학 각도, 시계 반대 방향이 +)를 넘겨줌 */
+function dragAngle(svg, target, cxy, onAngle, sy = 1) {
+  let on = false;
+  const ang = e => { const p = svgPt(svg, e); return Math.atan2((cxy[1] - p.y) / sy, p.x - cxy[0]) / D; };
+  target.addEventListener('pointerdown', e => { on = true; target.setPointerCapture(e.pointerId); onAngle(ang(e), true); e.preventDefault(); });
+  target.addEventListener('pointermove', e => { if (on) onAngle(ang(e), false); });
+  const end = () => on = false;
+  target.addEventListener('pointerup', end); target.addEventListener('pointercancel', end);
+}
+
+/* ===== 1. 빙글빙글 자전 =====
+   북극 위에서 내려다봄 → 지구는 시계 반대 방향(서→동)으로 돎. 태양은 왼쪽.
+   우리나라 각도 a (오른쪽 0도, 위 90도). 왼쪽 반(cos a < 0)이 낮.
+   위쪽(90도)을 지나면 밤→낮 = 해 뜨는 때, 아래쪽(270도)을 지나면 낮→밤 = 해 지는 때 */
+(() => {
+  const C = [250, 150], RK = 78;
+  let a = 0, lastLit = false, flash = '', flashT = 0, playing = false, anim = 0;
+  const seen = { day: false, night: true, rise: false, set: false };
+  const lit = x => Math.cos(x * D) < -0.0001;
+  function draw() {
+    $('#spinLand').firstElementChild.setAttribute('transform', `translate(250 150) rotate(${-a})`);
+    const L = lit(a);
+    if (L !== lastLit) { flash = L ? '해 뜨는 때' : '해 지는 때'; flashT = Date.now(); if (L) seen.rise = true; else seen.set = true; tone(L ? 784 : 392, .25); setTimeout(draw, 1850); }
+    lastLit = L;
+    if (L) seen.day = true; else seen.night = true;
+    const fl = flash && Date.now() - flashT < 1800;
+    // 이름표 : 우리나라 점 바깥쪽
+    const kx = C[0] + RK * Math.cos(a * D), ky = C[1] - RK * Math.sin(a * D);
+    $('#korea').setAttribute('cx', kx.toFixed(1)); $('#korea').setAttribute('cy', ky.toFixed(1));
+    const ix = C[0] + 128 * Math.cos(a * D), tx = Math.min(348, Math.max(55, ix));
+    // 오른쪽 끝에 막히면 우리나라 점을 가리지 않게 점 위(또는 아래)로 올림
+    const ty = ix > 348 ? ky + (ky > C[1] ? 48 : -48) : Math.min(268, Math.max(34, C[1] - 128 * Math.sin(a * D)));
+    $('#kTag').setAttribute('transform', `translate(${tx.toFixed(1)} ${ty.toFixed(1)})`);
+    const w = fl ? 104 : 88;
+    $('#kBox').setAttribute('x', -w / 2); $('#kBox').setAttribute('width', w);
+    $('#kBox').setAttribute('fill', L ? '#fff7d6' : '#e4e9f7');
+    $('#kTx2').textContent = fl ? flash : (L ? '낮' : '밤');
+    let t;
+    if (fl) t = flash === '해 뜨는 때' ? '우리나라가 햇빛 쪽으로 들어왔어요. <b>해 뜨는 때</b>예요!' : '우리나라가 햇빛 반대쪽으로 들어갔어요. <b>해 지는 때</b>예요!';
+    else t = L ? '우리나라가 햇빛을 받고 있어요. 지금은 <b>낮</b>이에요.' : '우리나라가 햇빛을 받지 못해요. 지금은 <b>밤</b>이에요.';
+    $('#s1').innerHTML = t;
+    const n = seen.day + seen.night + seen.rise + seen.set; step('#st1', n);
+    if (n === 4) finish(0);
+  }
+  function go(da) { a = wrap(a + da); draw(); }
+  // 끌기 : 시계 반대 방향(서→동)으로만 돌아감
+  let last = null;
+  dragAngle($('#spinSvg'), $('#spinHit'), C, (ang, start) => {
+    if (start) { last = ang; stop(); return; }
+    const d = wrapS(ang - last); last = ang;
+    if (d > 0) go(d);
+    else if (d < -2) $('#s1').innerHTML = '지구는 <b>화살표 방향</b>으로만 돌아요. 반대쪽으로 돌려 보세요!';
+  });
+  $('#spinStep').onclick = () => {          // 45도 = 하루의 8분의 1(3시간)
+    stop(); const target = 45, t0 = performance.now(); let done = 0;
+    const f = now => { const k = Math.min(1, (now - t0) / 500), want = target * k; go(want - done); done = want; if (k < 1) requestAnimationFrame(f); };
+    requestAnimationFrame(f); tone(520, .08);
+  };
+  function stop() { playing = false; cancelAnimationFrame(anim); $('#spinPlay').textContent = '계속 돌리기'; }
+  stops.push(stop);
+  $('#spinPlay').onclick = () => {
+    if (playing) return stop();
+    playing = true; $('#spinPlay').textContent = '멈추기'; let p = performance.now();
+    const f = now => { if (!playing) return; go((now - p) * 0.06); p = now; anim = requestAnimationFrame(f); };
+    anim = requestAnimationFrame(f);
+  };
+  draw();
+})();
+
+/* ===== 2. 한 바퀴 공전 =====
+   비스듬히 내려다본 궤도(타원). 시계 반대 방향으로 돎.
+   자전축은 늘 오른쪽으로 23.5도 기울어 같은 쪽을 가리킴.
+   축 윗끝이 태양 쪽으로 기우는 자리(왼쪽)가 6월 → 아래 9월 → 오른쪽 12월 → 위 3월 */
+(() => {
+  const C = [200, 150], RX = 145, RY = 92;
+  let a = 180 + (1 - 6) * 30;          // 1월 한가운데 (6월 = 180도, 한 달 = 30도)
+  let travelled = 0, playing = false, anim = 0;
+  const seen = new Array(12).fill(false);
+  const month = x => (Math.round(wrap(x - 180) / 30) + 5) % 12 + 1;
+  function draw() {
+    const ex = C[0] + RX * Math.cos(a * D), ey = C[1] - RY * Math.sin(a * D);
+    $('#orbEarth').setAttribute('transform', `translate(${ex.toFixed(1)} ${ey.toFixed(1)})`);
+    const toSun = Math.atan2(C[1] - ey, C[0] - ex) / D;
+    $('#orbLit').setAttribute('transform', `rotate(${toSun.toFixed(1)})`);
+    const m = month(a);
+    $('#mTx').textContent = m + '월';
+    $('#mTag').setAttribute('transform', `translate(${ex.toFixed(1)} ${(ey - 44 < 22 ? ey + 46 : ey - 44).toFixed(1)})`);   // 지구 바로 위 (맨 위에선 아래)
+    seen[m - 1] = true;
+    // 지나온 길
+    const span = Math.min(359.9, travelled), a0 = a - span;
+    if (span > 1) {
+      const p0 = [C[0] + RX * Math.cos(a0 * D), C[1] - RY * Math.sin(a0 * D)];
+      $('#trail').setAttribute('d', `M${p0[0].toFixed(1)} ${p0[1].toFixed(1)} A${RX} ${RY} 0 ${span > 180 ? 1 : 0} 0 ${ex.toFixed(1)} ${ey.toFixed(1)}`);
+    } else $('#trail').setAttribute('d', '');
+    const n = seen.filter(Boolean).length; step('#st2', n);
+    $('#s2').innerHTML = n === 12 ? '1월부터 12월까지, 태양 둘레를 <b>한 바퀴</b> 돌았어요!<br>자전축은 내내 <b>같은 쪽</b>을 가리켰어요.'
+      : `지금은 <b>${m}월</b>이에요. 자전축은 늘 <b>같은 쪽</b>을 가리켜요.<br>12달을 다 지나 보세요. (${n} / 12)`;
+    if (n === 12) finish(1);
+  }
+  function go(da) { a = wrap(a + da); travelled += da; draw(); }
+  let last = null;
+  dragAngle($('#orbSvg'), $('#orbEarth'), C, (ang, start) => {
+    if (start) { last = ang; stop(); return; }
+    const d = wrapS(ang - last); last = ang;
+    if (d > 0) go(d);
+  }, RY / RX);
+  function stop() { playing = false; cancelAnimationFrame(anim); $('#orbPlay').textContent = '1년 돌리기'; }
+  stops.push(stop);
+  const animate = (deg, ms, after) => {
+    stop(); playing = true; const t0 = performance.now(); let done = 0;
+    const f = now => { if (!playing) return; const k = Math.min(1, (now - t0) / ms), want = deg * k; go(want - done); done = want; if (k < 1) anim = requestAnimationFrame(f); else { playing = false; after && after(); } };
+    anim = requestAnimationFrame(f);
+  };
+  $('#orbStep').onclick = () => { tone(520, .08); animate(30, 500); };
+  $('#orbPlay').onclick = () => {
+    if (playing) return stop();
+    animate(360, 9000, () => $('#orbPlay').textContent = '1년 돌리기');
+    $('#orbPlay').textContent = '멈추기';
+  };
+  draw();
+})();
+
+/* ===== 3. 달 돌리기 =====
+   북극 위에서 내려다봄, 햇빛은 왼쪽. 달은 시계 반대 방향으로 돎.
+   달의 자리 k (0~7) → 각도 a = 180 + 45k  (k=0 태양 쪽, 4 = 태양 반대쪽)
+   태양-지구-달이 이루는 각(이각) e = 45k  → 밝게 보이는 부분 = (1 - cos e) / 2
+   북반구에서 볼 때 차오를 때(k 1~3)는 오른쪽, 기울 때(k 5~7)는 왼쪽이 밝음 */
+(() => {
+  const C = [220, 150], R = 110;
+  const NAME = ['달이 거의 안 보여요', '초승달', '반달', '반달보다 큰 달', '보름달', '반달보다 큰 달', '반달', '가느다란 달'];
+  const SAY = [
+    '달이 태양 쪽에 있어요. 밝은 쪽이 지구 반대쪽을 보고 있어서 <b>거의 안 보여요</b>.',
+    '밝은 쪽이 조금 보여요. 오른쪽이 가늘게 빛나는 <b>초승달</b>이에요.',
+    '밝은 쪽이 절반 보여요. 오른쪽이 빛나는 <b>반달</b>이에요.',
+    '밝은 쪽이 더 많이 보여요. 달이 점점 <b>커져요</b>.',
+    '달이 태양 반대쪽에 있어요. 밝은 쪽이 다 보이는 <b>보름달</b>이에요!',
+    '밝은 쪽이 조금씩 덜 보여요. 달이 점점 <b>작아져요</b>.',
+    '밝은 쪽이 절반 보여요. 이번엔 왼쪽이 빛나는 <b>반달</b>이에요.',
+    '밝은 쪽이 조금만 보여요. 왼쪽이 가늘게 빛나요. 곧 다시 <b>안 보이게</b> 돼요.'
+  ];
+  let k = 4; const seen = new Array(8).fill(false);
+  const pos = i => { const a = (180 + 45 * i) * D; return [C[0] + R * Math.cos(a), C[1] - R * Math.sin(a)]; };
+  for (let i = 0; i < 8; i++) {
+    const [x, y] = pos(i), c = document.createElementNS(NS, 'circle');
+    c.setAttribute('cx', x); c.setAttribute('cy', y); c.setAttribute('r', 17); c.setAttribute('fill', 'none'); c.setAttribute('stroke', '#5d6c9e'); c.setAttribute('stroke-width', 2); c.setAttribute('stroke-dasharray', '3 4');
+    $('#spots').append(c);
+  }
+  // 지구에서 본 달 모양
+  function phasePath(i) {
+    const r = 44, e = 45 * i * D, rx = Math.abs(Math.cos(e)) * r;
+    if (i === 0) return '';
+    if (i === 4) return `M0 ${-r} A${r} ${r} 0 1 1 0 ${r} A${r} ${r} 0 1 1 0 ${-r}Z`;
+    const waxing = i < 4;
+    // 밝은 쪽 반원 + 경계선(타원 반쪽)
+    const side = waxing ? 1 : 0;               // 오른쪽 반원: sweep 1, 왼쪽 반원: sweep 0
+    let p = `M0 ${-r} A${r} ${r} 0 0 ${side} 0 ${r} `;
+    // 초승(가는 달)은 경계가 밝은 쪽으로 볼록, 큰 달은 어두운 쪽으로 볼록
+    const thin = Math.cos(e) > 0.01, half = Math.abs(Math.cos(e)) < 0.01;
+    if (half) p += 'Z';
+    else p += `A${rx.toFixed(2)} ${r} 0 0 ${thin ? 1 - side : side} 0 ${-r}Z`;
+    return p;
+  }
+  function draw() {
+    const [x, y] = pos(k);
+    $('#moon').setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
+    $('#moonLbl').setAttribute('x', x.toFixed(1)); $('#moonLbl').setAttribute('y', (y + (y > C[1] ? 36 : -24)).toFixed(1));
+    $('#sight').setAttribute('d', `M${C[0]} ${C[1]} L${x.toFixed(1)} ${y.toFixed(1)}`);
+    $('#phase').setAttribute('d', phasePath(k));
+    $('#phaseName').textContent = NAME[k];
+    seen[k] = true;
+    const n = seen.filter(Boolean).length; step('#st3', n);
+    $('#s3').innerHTML = SAY[k] + (n < 8 ? `<br>8자리를 다 가 보세요. (${n} / 8)` : '');
+    if (n === 8) finish(2);
+  }
+  dragAngle($('#moonSvg'), $('#moon'), C, ang => {
+    const i = ((Math.round(wrap(ang - 180) / 45)) % 8);
+    if (i !== k) { k = i; tone(520 + 40 * k, .08); draw(); }
+  });
+  $('#moonStep').onclick = () => { k = (k + 1) % 8; tone(520 + 40 * k, .08); draw(); };
+  draw();
+})();
+
+/* ===== 4. OX 퀴즈 ===== */
+(() => {
+  const Q = [
+    ['지구는 서쪽에서 동쪽으로 자전한다.', true, '맞아요! 지구는 서쪽에서 동쪽으로 하루에 한 바퀴 돌아요.', '지구는 서쪽에서 동쪽으로 돌아요. 그래서 해는 동쪽에서 떠서 서쪽으로 져요.'],
+    ['낮과 밤이 생기는 것은 태양이 지구 둘레를 돌기 때문이다.', false, '맞아요! 지구가 스스로 돌기(자전) 때문에 낮과 밤이 생겨요.', '태양이 도는 게 아니에요. 지구가 스스로 돌아서(자전) 낮과 밤이 생겨요.'],
+    ['지구는 1년에 한 바퀴 태양 둘레를 공전한다.', true, '맞아요! 지구는 1년에 한 바퀴 태양 둘레를 돌아요.', '지구는 1년(12달)에 한 바퀴 태양 둘레를 돌아요. 이것을 공전이라고 해요.'],
+    ['달은 스스로 빛을 낸다.', false, '맞아요! 달은 스스로 빛을 내지 못하고 햇빛을 되비춰요.', '달은 스스로 빛을 내지 못해요. 햇빛을 되비춰서 밝게 보여요.'],
+    ['달은 지구 둘레를 도는 위성이다.', true, '맞아요! 달은 지구 둘레를 도는 위성이에요.', '달은 지구 둘레를 돌아요. 이렇게 행성 둘레를 도는 것을 위성이라고 해요.']
+  ];
+  let left = Q.length;
+  Q.forEach(([q, ans, ok, no], i) => {
+    const box = document.createElement('div'); box.className = 'qz';
+    box.innerHTML = `<h3>${i + 1}. ${q}</h3><div class="opts"></div><div class="why"></div>`;
+    const why = box.querySelector('.why'); let solved = false;
+    [['O 맞아요', true], ['X 틀려요', false]].forEach(([label, v]) => {
+      const b = document.createElement('button'); b.className = 'opt'; b.textContent = label;
+      b.onclick = () => {
+        if (solved) return;
+        if (v !== ans) { bad(); b.classList.remove('wrong'); void b.offsetWidth; b.classList.add('wrong'); why.className = 'why on bad'; why.textContent = no; return; }
+        solved = true; good(); b.classList.add('right'); why.className = 'why on good'; why.textContent = ok;
+        if (--left === 0) finish(3);
+      };
+      box.querySelector('.opts').append(b);
+    });
+    $('#quiz').append(box);
+  });
+})();
+</script>
+</body>
+</html>
